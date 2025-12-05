@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Structure Visualizer</title>
+    <style>
+        /* Global Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+}
+
+    header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    header p {
+        font-size: 1.2em;
+        opacity: 0.9;
+    }
+
+/* Tab Navigation */
+.tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    padding: 12px 30px;
+    background: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+    .tab-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .tab-btn.active {
+        background: #4CAF50;
+        color: white;
+    }
+
+/* Tab Content */
+.tab-content {
+    display: none;
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+    .tab-content.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Control Panel */
+.control-panel {
+    margin-bottom: 20px;
+}
+
+    .control-panel h2 {
+        color: #333;
+        margin-bottom: 15px;
+        font-size: 1.8em;
+    }
+
+.input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+    .input-group input,
+    .input-group select {
+        padding: 10px 15px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        flex: 1;
+        min-width: 100px;
+    }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+    .input-group button {
+        padding: 10px 20px;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .input-group button:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .input-group button:active {
+            transform: translateY(0);
+        }
+
+/* Visualization Area */
+.visualization-area {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+}
+
+canvas {
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    background: white;
+}
+
+/* Log Panel */
+.log-panel {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+    .log-panel h3 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 1.3em;
+    }
+
+#avl-log-content,
+#heap-log-content,
+#graph-log-content,
+#hash-log-content {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    color: white;
+    margin-top: 30px;
+    padding: 20px;
+}
+
+    footer p {
+        font-size: 1.1em;
+        opacity: 0.9;
+    }
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 10px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #5568d3;
+    }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 1.8em;
+    }
+
+    .tabs {
+        flex-wrap: wrap;
+    }
+
+    .tab-btn {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+
+    canvas {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Interactive Data Structure Visualizer</h1>
+        <p>Visualize AVL Trees, Binary Heaps, Graphs & Hash Tables</p>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab-btn active" onclick="showTab('avl')">AVL Tree</button>
+        <button class="tab-btn" onclick="showTab('heap')">Binary Heap</button>
+        <button class="tab-btn" onclick="showTab('graph')">Graph</button>
+        <button class="tab-btn" onclick="showTab('hash')">Hash Table</button>
+    </nav>
+
+    <!-- AVL Tree Section -->
+    <div id="avl" class="tab-content active">
+        <div class="control-panel">
+            <h2>AVL Tree Operations</h2>
+            <div class="input-group">
+                <input type="number" id="avl-input" placeholder="Enter value">
+                <button onclick="avlInsert()">Insert</button>
+                <button onclick="avlDelete()">Delete</button>
+                <button onclick="avlClear()">Clear</button>
+            </div>
+        </div>
+        <div class="visualization-area">
+            <canvas id="avl-canvas" width="900" height="500"></canvas>
+        </div>
+        <div class="log-panel" id="avl-log">
+            <h3>Operation Log</h3>
+            <div id="avl-log-content">Waiting for operations...</div>
+        </div>
+    </div>
+
+    <!-- Binary Heap Section -->
+    <div id="heap" class="tab-content">
+        <div class="control-panel">
+            <h2>Binary Heap Operations</h2>
+            <div class="input-group">
+                <select id="heap-type">
+                    <option value="min">Min Heap</option>
+                    <option value="max">Max Heap</option>
+                </select>
+                <input type="number" id="heap-input" placeholder="Enter value">
+                <button onclick="heapInsert()">Insert</button>
+                <button onclick="heapExtract()">Extract</button>
+                <button onclick="heapClear()">Clear</button>
+            </div>
+        </div>
+        <div class="visualization-area">
+            <canvas id="heap-canvas" width="900" height="500"></canvas>
+        </div>
+        <div class="log-panel" id="heap-log">
+            <h3>Operation Log</h3>
+            <div id="heap-log-content">Waiting for operations...</div>
+        </div>
+    </div>
+
+    <!-- Graph Section -->
+    <div id="graph" class="tab-content">
+        <div class="control-panel">
+            <h2>Graph Operations</h2>
+            <div class="input-group">
+                <input type="text" id="node-input" placeholder="Node (A-Z)" maxlength="1">
+                <button onclick="addNode()">Add Node</button>
+                <button onclick="removeNode()">Remove Node</button>
+            </div>
+            <div class="input-group">
+                <input type="text" id="edge-from" placeholder="From" maxlength="1">
+                <input type="text" id="edge-to" placeholder="To" maxlength="1">
+                <input type="number" id="edge-weight" placeholder="Weight" value="1">
+                <button onclick="addEdge()">Add Edge</button>
+            </div>
+            <div class="input-group">
+                <button onclick="runBFS()">BFS</button>
+                <button onclick="runDFS()">DFS</button>
+                <button onclick="runDijkstra()">Dijkstra</button>
+                <button onclick="runPrim()">Prim's MST</button>
+                <button onclick="graphClear()">Clear</button>
+            </div>
+        </div>
+        <div class="visualization-area">
+            <canvas id="graph-canvas" width="900" height="500"></canvas>
+        </div>
+        <div class="log-panel" id="graph-log">
+            <h3>Operation Log</h3>
+            <div id="graph-log-content">Waiting for operations...</div>
+        </div>
+    </div>
+
+    <!-- Hash Table Section -->
+    <div id="hash" class="tab-content">
+        <div class="control-panel">
+            <h2>Hash Table Operations</h2>
+            <div class="input-group">
+                <input type="text" id="hash-key" placeholder="Key">
+                <input type="text" id="hash-value" placeholder="Value">
+                <button onclick="hashInsert()">Insert</button>
+                <button onclick="hashSearch()">Search</button>
+                <button onclick="hashDelete()">Delete</button>
+                <button onclick="hashClear()">Clear</button>
+            </div>
+        </div>
+        <div class="visualization-area">
+            <canvas id="hash-canvas" width="900" height="500"></canvas>
+        </div>
+        <div class="log-panel" id="hash-log">
+            <h3>Operation Log</h3>
+            <div id="hash-log-content">Waiting for operations...</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Created by Tahreem Noor | BSC-3D | Data Structures Project</p>
+    </footer>
+
+    <script>
+        // ========================================
+// TAB SWITCHING FUNCTIONALITY
+// ========================================
+function showTab(tabName) {
+    // Hide all tabs
+    const tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.classList.remove('active'));
+
+    // Remove active class from all buttons
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+
+    // Show selected tab
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+}
+
+// ========================================
+// AVL TREE IMPLEMENTATION
+// ========================================
+class AVLNode {
+    constructor(val) {
+        this.val = val;
+        this.left = null;
+        this.right = null;
+        this.height = 0;
+    }
+}
+
+class AVLTree {
+    constructor() {
+        this.root = null;
+    }
+
+    // Get height of node
+    getHeight(node) {
+        if (!node) return -1;
+        return node.height;
+    }
+
+    // Update height of node
+    updateHeight(node) {
+        if (!node) return;
+        const leftHeight = this.getHeight(node.left);
+        const rightHeight = this.getHeight(node.right);
+        node.height = 1 + Math.max(leftHeight, rightHeight);
+    }
+
+    // Get balance factor
+    getBalance(node) {
+        if (!node) return 0;
+        return this.getHeight(node.left) - this.getHeight(node.right);
+    }
+
+    // Right rotation (LL case)
+    rotateRight(k1) {
+        const k2 = k1.left;
+        k1.left = k2.right;
+        k2.right = k1;
+        this.updateHeight(k1);
+        this.updateHeight(k2);
+        addLog('avl', 'Performed Right Rotation (LL case)');
+        return k2;
+    }
+
+    // Left rotation (RR case)
+    rotateLeft(k1) {
+        const k2 = k1.right;
+        k1.right = k2.left;
+        k2.left = k1;
+        this.updateHeight(k1);
+        this.updateHeight(k2);
+        addLog('avl', 'Performed Left Rotation (RR case)');
+        return k2;
+    }
+
+    // Insert node
+    insert(node, val) {
+        // Standard BST insertion
+        if (!node) {
+            addLog('avl', `Inserted ${val} → Height: 0`);
+            return new AVLNode(val);
+        }
+
+        if (val < node.val) {
+            node.left = this.insert(node.left, val);
+        } else if (val > node.val) {
+            node.right = this.insert(node.right, val);
+        } else {
+            addLog('avl', `Duplicate value ${val} - Cannot insert`);
+            return node;
+        }
+
+        // Update height
+        this.updateHeight(node);
+
+        // Get balance factor
+        const balance = this.getBalance(node);
+
+        // LL Case
+        if (balance > 1 && val < node.left.val) {
+            return this.rotateRight(node);
+        }
+
+        // RR Case
+        if (balance < -1 && val > node.right.val) {
+            return this.rotateLeft(node);
+        }
+
+        // LR Case
+        if (balance > 1 && val > node.left.val) {
+            addLog('avl', 'Performed Double Rotation (LR case)');
+            node.left = this.rotateLeft(node.left);
+            return this.rotateRight(node);
+        }
+
+        // RL Case
+        if (balance < -1 && val < node.right.val) {
+            addLog('avl', 'Performed Double Rotation (RL case)');
+            node.right = this.rotateRight(node.right);
+            return this.rotateLeft(node);
+        }
+
+        return node;
+    }
+
+    // Find minimum value node
+    minValueNode(node) {
+        let current = node;
+        while (current.left) {
+            current = current.left;
+        }
+        return current;
+    }
+
+    // Delete node
+    delete(node, val) {
+        if (!node) {
+            addLog('avl', `Value ${val} not found`);
+            return node;
+        }
+
+        if (val < node.val) {
+            node.left = this.delete(node.left, val);
+        } else if (val > node.val) {
+            node.right = this.delete(node.right, val);
+        } else {
+            // Node found - delete it
+            if (!node.left && !node.right) {
+                addLog('avl', `Deleted ${val} (leaf node)`);
+                return null;
+            } else if (!node.left) {
+                addLog('avl', `Deleted ${val} (one child)`);
+                return node.right;
+            } else if (!node.right) {
+                addLog('avl', `Deleted ${val} (one child)`);
+                return node.left;
+            } else {
+                const temp = this.minValueNode(node.right);
+                node.val = temp.val;
+                addLog('avl', `Deleted ${val} → Replaced with ${temp.val}`);
+                node.right = this.delete(node.right, temp.val);
+            }
+        }
+
+        if (!node) return node;
+
+        // Update height and rebalance
+        this.updateHeight(node);
+        const balance = this.getBalance(node);
+
+        // Left Heavy
+        if (balance > 1) {
+            if (this.getBalance(node.left) >= 0) {
+                return this.rotateRight(node);
+            } else {
+                node.left = this.rotateLeft(node.left);
+                return this.rotateRight(node);
+            }
+        }
+
+        // Right Heavy
+        if (balance < -1) {
+            if (this.getBalance(node.right) <= 0) {
+                return this.rotateLeft(node);
+            } else {
+                node.right = this.rotateRight(node.right);
+                return this.rotateLeft(node);
+            }
+        }
+
+        return node;
+    }
+}
+
+// AVL Tree instance
+let avlTree = new AVLTree();
+
+// AVL Operations
+function avlInsert() {
+    const input = document.getElementById('avl-input');
+    const val = parseInt(input.value);
+
+    if (isNaN(val)) {
+        alert('Please enter a valid number');
+        return;
+    }
+
+    avlTree.root = avlTree.insert(avlTree.root, val);
+    input.value = '';
+    drawAVL();
+}
+
+function avlDelete() {
+    const input = document.getElementById('avl-input');
+    const val = parseInt(input.value);
+
+    if (isNaN(val)) {
+        alert('Please enter a valid number');
+        return;
+    }
+
+    avlTree.root = avlTree.delete(avlTree.root, val);
+    input.value = '';
+    drawAVL();
+}
+
+function avlClear() {
+    avlTree = new AVLTree();
+    clearLog('avl');
+    drawAVL();
+}
+
+// Draw AVL Tree
+function drawAVL() {
+    const canvas = document.getElementById('avl-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!avlTree.root) {
+        ctx.font = '20px Arial';
+        ctx.fillStyle = '#888';
+        ctx.textAlign = 'center';
+        ctx.fillText('Tree is empty', canvas.width / 2, canvas.height / 2);
+        return;
+    }
+
+    // Draw tree
+    drawAVLNode(ctx, avlTree.root, canvas.width / 2, 50, canvas.width / 4);
+}
+
+function drawAVLNode(ctx, node, x, y, offset) {
+    if (!node) return;
+
+    // Draw edges first
+    if (node.left) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - offset, y + 80);
+        ctx.strokeStyle = '#666';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawAVLNode(ctx, node.left, x - offset, y + 80, offset / 2);
+    }
+
+    if (node.right) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + offset, y + 80);
+        ctx.strokeStyle = '#666';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawAVLNode(ctx, node.right, x + offset, y + 80, offset / 2);
+    }
+
+    // Draw node circle
+    ctx.beginPath();
+    ctx.arc(x, y, 25, 0, 2 * Math.PI);
+    ctx.fillStyle = '#667eea';
+    ctx.fill();
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Draw value
+    ctx.font = '16px Arial';
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(node.val, x, y);
+
+    // Draw height
+    ctx.font = '12px Arial';
+    ctx.fillStyle = '#333';
+    ctx.fillText(`h:${node.height}`, x, y + 40);
+}
+
+// ========================================
+// BINARY HEAP IMPLEMENTATION
+// ========================================
+class BinaryHeap {
+    constructor(type = 'min') {
+        this.heap = [];
+        this.type = type; // 'min' or 'max'
+    }
+
+    parent(i) {
+        return Math.floor((i - 1) / 2);
+    }
+
+    left(i) {
+        return 2 * i + 1;
+    }
+
+    right(i) {
+        return 2 * i + 2;
+    }
+
+    compare(a, b) {
+        if (this.type === 'min') {
+            return a < b;
+        } else {
+            return a > b;
+        }
+    }
+
+    swap(i, j) {
+        [this.heap[i], this.heap[j]] = [this.heap[j], this.heap[i]];
+    }
+
+    insert(val) {
+        this.heap.push(val);
+        addLog('heap', `Inserted ${val} at index ${this.heap.length - 1}`);
+        this.heapifyUp(this.heap.length - 1);
+    }
+
+    heapifyUp(i) {
+        while (i > 0 && this.compare(this.heap[i], this.heap[this.parent(i)])) {
+            addLog('heap', `Heapify Up: Swapping ${this.heap[i]} with ${this.heap[this.parent(i)]}`);
+            this.swap(i, this.parent(i));
+            i = this.parent(i);
+        }
+    }
+
+    extract() {
+        if (this.heap.length === 0) {
+            addLog('heap', 'Heap is empty!');
+            return null;
+        }
+
+        if (this.heap.length === 1) {
+            const val = this.heap.pop();
+            addLog('heap', `Extracted ${val}`);
+            return val;
+        }
+
+        const root = this.heap[0];
+        this.heap[0] = this.heap.pop();
+        addLog('heap', `Extracted ${root} → Moved ${this.heap[0]} to root`);
+        this.heapifyDown(0);
+        return root;
+    }
+
+    heapifyDown(i) {
+        while (true) {
+            let smallest = i;
+            const l = this.left(i);
+            const r = this.right(i);
+
+            if (l < this.heap.length && this.compare(this.heap[l], this.heap[smallest])) {
+                smallest = l;
+            }
+
+            if (r < this.heap.length && this.compare(this.heap[r], this.heap[smallest])) {
+                smallest = r;
+            }
+
+            if (smallest === i) break;
+
+            addLog('heap', `Heapify Down: Swapping ${this.heap[i]} with ${this.heap[smallest]}`);
+            this.swap(i, smallest);
+            i = smallest;
+        }
+    }
+}
+
+let heap = new BinaryHeap('min');
+
+function heapInsert() {
+    const input = document.getElementById('heap-input');
+    const val = parseInt(input.value);
+
+    if (isNaN(val)) {
+        alert('Please enter a valid number');
+        return;
+    }
+
+    heap.insert(val);
+    input.value = '';
+    drawHeap();
+}
+
+function heapExtract() {
+    heap.extract();
+    drawHeap();
+}
+
+function heapClear() {
+    const type = document.getElementById('heap-type').value;
+    heap = new BinaryHeap(type);
+    clearLog('heap');
+    drawHeap();
+}
+
+// Change heap type
+document.getElementById('heap-type').addEventListener('change', function () {
+    const newType = this.value;
+    const oldHeap = [...heap.heap];
+    heap = new BinaryHeap(newType);
+    oldHeap.forEach(val => heap.insert(val));
+    clearLog('heap');
+    addLog('heap', `Changed to ${newType === 'min' ? 'Min' : 'Max'} Heap`);
+    drawHeap();
+});
+
+function drawHeap() {
+    const canvas = document.getElementById('heap-canvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (heap.heap.length === 0) {
+        ctx.font = '20px Arial';
+        ctx.fillStyle = '#888';
+        ctx.textAlign = 'center';
+        ctx.fillText('Heap is empty', canvas.width / 2, canvas.height / 2);
+        return;
+    }
+
+    // Draw array representation
+    const boxWidth = 50;
+    const boxHeight = 40;
+    const startX = 50;
+    const startY = 50;
+
+    ctx.font = '14px Arial';
+    ctx.fillStyle = '#333';
+    ctx.fillText('Array Representation:', startX, startY - 10);
+
+    for (let i = 0; i < heap.heap.length && i < 15; i++) {
+        const x = startX + i * (boxWidth + 5);
+        const y = startY;
+
+        ctx.fillStyle = '#667eea';
+        ctx.fillRect(x, y, boxWidth, boxHeight);
+        ctx.strokeStyle = '#333';
+        ctx.strokeRect(x, y, boxWidth, boxHeight);
+
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(heap.heap[i], x + boxWidth / 2, y + boxHeight / 2);
+
+        ctx.fillStyle = '#888';
+        ctx.font = '10px Arial';
+        ctx.fillText(i, x + boxWidth / 2, y + boxHeight + 12);
+    }
+
+    // Draw tree representation
+    ctx.font = '14px Arial';
+    ctx.fillStyle = '#333';
+    ctx.fillText('Tree Representation:', startX, 140);
+
+    drawHeapNode(ctx, 0, canvas.width / 2, 170, canvas.width / 4);
+}
+
+function drawHeapNode(ctx, index, x, y, offset) {
+    if (index >= heap.heap.length) return;
+
+    const leftIndex = heap.left(index);
+    const rightIndex = heap.right(index);
+
+    // Draw edges
+    if (leftIndex < heap.heap.length) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - offset, y + 70);
+        ctx.strokeStyle = '#666';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawHeapNode(ctx, leftIndex, x - offset, y + 70, offset / 2);
+    }
+
+    if (rightIndex < heap.heap.length) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + offset, y + 70);
+        ctx.strokeStyle = '#666';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        drawHeapNode(ctx, rightIndex, x + offset, y + 70, offset / 2);
+    }
+
+    // Draw node
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, 2 * Math.PI);
+    ctx.fillStyle = '#4CAF50';
+    ctx.fill();
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = '14px Arial';
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(heap.heap[index], x, y);
+}
+
+// ========================================
+// GRAPH IMPLEMENTATION
+// ========================================
+class Graph {
+    constructor() {
+        this.nodes = new Map();
+        this.edges = [];
+    }
+
+    addNode(label) {
+        if (this.nodes.has(label)) {
+            addLog('graph', `Node ${label} already exists`);
+            return false;
+        }
+        this.nodes.set(label, { x: Math.random() * 700 + 100, y: Math.random() * 350 + 75 });
+        addLog('graph', `Added node ${label}`);
+        return true;
+    }
+
+    removeNode(label) {
+        if (!this.nodes.has(label)) {
+            addLog('graph', `Node ${label} does not exist`);
+            return false;
+        }
+        this.nodes.delete(label);
+        this.edges = this.edges.filter(e => e.from !== label && e.to !== label);
+        addLog('graph', `Removed node ${label}`);
+        return true;
+    }
+
+    addEdge(from, to, weight = 1) {
+        if (!this.nodes.has(from) || !this.nodes.has(to)) {
+            addLog('graph', `Cannot add edge: nodes don't exist`);
+            return false;
+        }
+        this.edges.push({ from, to, weight });
+        addLog('graph', `Added edge ${from} → ${to} (weight: ${weight})`);
+        return true;
+    }
+
+    getNeighbors(node) {
+        return this.edges
+            .filter(e => e.from === node)
+            .map(e => ({ node: e.to, weight: e.weight }));
+    }
+}
+
+let graph = new Graph();
+let highlightedNodes = new Set();
+let highlightedEdges = new Set();
+
+function addNode() {
+    const input = document.getElementById('node-input');
+    const label = input.value.toUpperCase();
+
+    if (!label || !/^[A-Z]$/.test(label)) {
+        alert('Please enter a single letter (A-Z)');
+        return;
+    }
+
+    graph.addNode(label);
+    input.value = '';
+    drawGraph();
+}
+
+function removeNode() {
+    const input = document.getElementById('node-input');
+    const label = input.value.toUpperCase();
+
+    if (!label) {
+        alert('Please enter a node label');
+        return;
+    }
+
+    graph.removeNode(label);
+    input.value = '';
+    drawGraph();
+}
+
+function addEdge() {
+    const from = document.getElementById('edge-from').value.toUpperCase();
+    const to = document.getElementById('edge-to').value.toUpperCase();
+    const weight = parseInt(document.getElementById('edge-weight').value) || 1;
+
+    if (!from || !to) {
+        alert('Please enter both nodes');
+        return;
+    }
+
+    graph.addEdge(from, to, weight);
+    document.getElementById('edge-from').value = '';
+    document.getElementById('edge-to').value = '';
+    drawGraph();
+}
+
+async function runBFS() {
+    if (graph.nodes.size === 0) {
+        alert('Graph is empty');
+        return;
+    }
+
+    const startNode = Array.from(graph.nodes.keys())[0];
+    const queue = [startNode];
+    const visited = new Set([startNode]);
+
+    addLog('graph', `BFS starting from ${startNode}`);
+    addLog('graph', `Queue: [${startNode}]`);
+
+    highlightedNodes.clear();
+    highlightedEdges.clear();
+
+    while (queue.length > 0) {
+        const current = queue.shift();
+        highlightedNodes.add(current);
+        drawGraph();
+        await sleep(800);
+
+        addLog('graph', `Visiting ${current}`);
+
+        const neighbors = graph.getNeighbors(current);
+        for (const { node } of neighbors) {
+            if (!visited.has(node)) {
+                visited.add(node);
+                queue.push(node);
+                highlightedEdges.add(`${current}-${node}`);
+                addLog('graph', `Queue: [${queue.join(', ')}]`);
+            }
+        }
+    }
+
+    addLog('graph', 'BFS complete!');
+}
+
+async function runDFS() {
+    if (graph.nodes.size === 0) {
+        alert('Graph is empty');
+        return;
+    }
+
+    const startNode = Array.from(graph.nodes.keys())[0];
+    const stack = [startNode];
+    const visited = new Set();
+
+    addLog('graph', `DFS starting from ${startNode}`);
+    addLog('graph', `Stack: [${startNode}]`);
+
+    highlightedNodes.clear();
+    highlightedEdges.clear();
+
+    while (stack.length > 0) {
+        const current = stack.pop();
+
+        if (visited.has(current)) continue;
+
+        visited.add(current);
+        highlightedNodes.add(current);
+        drawGraph();
+        await sleep(800);
+
+        addLog('graph', `Visiting ${current}`);
+
+        const neighbors = graph.getNeighbors(current);
+        for (const { node } of neighbors) {
+            if (!visited.has(node)) {
+                stack.push(node);
+                highlightedEdges.add(`${current}-${node}`);
+                addLog('graph', `Stack: [${stack.join(', ')}]`);
+            }
+        }
+    }
+
+    addLog('graph', 'DFS complete!');
+}
+
+async function runDijkstra() {
+    if (graph.nodes.size === 0) {
+        alert('Graph is empty');
+        return;
+    }
+
+    const startNode = Array.from(graph.nodes.keys())[0];
+    const distances = new Map();
+    const previous = new Map();
+    const unvisited = new Set(graph.nodes.keys());
+
+    graph.nodes.forEach((_, node) => {
+        distances.set(node, node === startNode ? 0 : Infinity);
+        previous.set(node, null);
+    });
+
+    addLog('graph', `Dijkstra starting from ${startNode}`);
+    highlightedNodes.clear();
+    highlightedEdges.clear();
+
+    while (unvisited.size > 0) {
+        let current = null;
+        let minDist = Infinity;
+
+        for (const node of unvisited) {
+            if (distances.get(node) < minDist) {
+                minDist = distances.get(node);
+                current = node;
+            }
+        }
+
+        if (current === null || minDist === Infinity) break;
+
+        unvisited.delete(current);
+        highlightedNodes.add(current);
+        drawGraph();
+        await sleep(800);
+
+        addLog('graph', `Visiting ${current} (distance: ${minDist})`);
+
+        const neighbors = graph.getNeighbors(current);
+        for (const { node, weight } of neighbors) {
+            const alt = distances.get(current) + weight;
+            if (alt < distances.get(node)) {
+                distances.set(node, alt);
+                previous.set(node, current);
+                highlightedEdges.add(`${current}-${node}`);
+                addLog('graph', `Updated distance to ${node}: ${alt}`);
+            }
+        }
+    }
+
+    addLog('graph', 'Dijkstra complete!');
+}
+
+async function runPrim() {
+    if (graph.nodes.size === 0) {
+        alert('Graph is empty');
+        return;
+    }
+
+    const startNode = Array.from(graph.nodes.keys())[0];
+    const inMST = new Set([startNode]);
+    const mstEdges = [];
+
+    addLog('graph', `Prim's MST starting from ${startNode}`);
+    highlightedNodes.clear();
+    highlightedEdges.clear();
+    highlightedNodes.add(startNode);
+
+    while (inMST.size < graph.nodes.size) {
+        let minEdge = null;
+        let minWeight = Infinity;
+
+        for (const node of inMST) {
+            const neighbors = graph.getNeighbors(node);
+            for (const { node: neighbor, weight } of neighbors) {
+                if (!inMST.has(neighbor) && weight < minWeight) {
+                    minWeight = weight;
+                    minEdge = { from: node, to: neighbor, weight };
+                }
+            }
+        }
+
+        if (!minEdge) break;
+
+        inMST.add(minEdge.to);
+        mstEdges.push(minEdge);
+        highlightedNodes.add(minEdge.to);
+        highlightedEdges.add(`${minEdge.from}-${minEdge.to}`);
+
+        drawGraph();
+        await sleep(800);
+
+        addLog('graph', `Added edge ${minEdge.from} → ${minEdge.to} (weight: ${minEdge.weight})`);
+    }
+
+    const totalCost = mstEdges.reduce((sum, e) => sum + e.weight, 0);
+    addLog('graph', `MST complete! Total cost: ${totalCost}`);
+}
+
+function graphClear() {
+    graph = new Graph();
+    highlightedNodes.clear();
+    highlightedEdges.clear();
+    clearLog('graph');
+    drawGraph();
+}
+
+function drawGraph() {
+    const canvas = document.getElementById('graph-canvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (graph.nodes.size === 0) {
+        ctx.font = '20px Arial';
+        ctx.fillStyle = '#888';
+        ctx.textAlign = 'center';
+        ctx.fillText('Graph is empty', canvas.width / 2, canvas.height / 2);
+        return;
+    }
+
+    // Draw edges
+    graph.edges.forEach(edge => {
+        const from = graph.nodes.get(edge.from);
+        const to = graph.nodes.get(edge.to);
+
+        const isHighlighted = highlightedEdges.has(`${edge.from}-${edge.to}`);
+
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.strokeStyle = isHighlighted ? '#4CAF50' : '#999';
+        ctx.lineWidth = isHighlighted ? 3 : 2;
+        ctx.stroke();
+
+        // Draw weight
+        const midX = (from.x + to.x) / 2;
+        const midY = (from.y + to.y) / 2;
+        ctx.fillStyle = 'white';
+        ctx.fillRect(midX - 12, midY - 10, 24, 20);
+        ctx.strokeStyle = '#666';
+        ctx.strokeRect(midX - 12, midY - 10, 24, 20);
+        ctx.fillStyle = '#333';
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(edge.weight, midX, midY);
+    });
+
+    // Draw nodes
+    graph.nodes.forEach((pos, label) => {
+        const isHighlighted = highlightedNodes.has(label);
+
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 25, 0, 2 * Math.PI);
+        ctx.fillStyle = isHighlighted ? '#4CAF50' : '#667eea';
+        ctx.fill();
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '18px Arial';
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, pos.x, pos.y);
+    });
+}
+
+// ========================================
+// HASH TABLE IMPLEMENTATION
+// ========================================
+class HashTable {
+    constructor(size = 10) {
+        this.size = size;
+        this.table = Array(size).fill(null).map(() => []);
+    }
+
+    hash(key) {
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+            hash = (hash + key.charCodeAt(i) * (i + 1)) % this.size;
+        }
+        return hash;
+    }
+
+    insert(key, value) {
+        const index = this.hash(key);
+        const bucket = this.table[index];
+
+        // Check if key exists
+        for (let i = 0; i < bucket.length; i++) {
+            if (bucket[i].key === key) {
+                bucket[i].value = value;
+                addLog('hash', `Updated ${key} at index ${index}`);
+                return;
+            }
+        }
+
+        bucket.push({ key, value });
+        if (bucket.length > 1) {
+            addLog('hash', `Collision! ${key} added to chain at index ${index}`);
+        } else {
+            addLog('hash', `Inserted ${key} at index ${index}`);
+        }
+    }
+
+    search(key) {
+        const index = this.hash(key);
+        const bucket = this.table[index];
+
+        for (const item of bucket) {
+            if (item.key === key) {
+                addLog('hash', `Found ${key} → ${item.value} at index ${index}`);
+                return item.value;
+            }
+        }
+
+        addLog('hash', `Key ${key} not found`);
+        return null;
+    }
+
+    delete(key) {
+        const index = this.hash(key);
+        const bucket = this.table[index];
+
+        for (let i = 0; i < bucket.length; i++) {
+            if (bucket[i].key === key) {
+                bucket.splice(i, 1);
+                addLog('hash', `Deleted ${key} from index ${index}`);
+                return true;
+            }
+        }
+
+        addLog('hash', `Key ${key} not found`);
+        return false;
+    }
+}
+
+let hashTable = new HashTable(10);
+
+function hashInsert() {
+    const keyInput = document.getElementById('hash-key');
+    const valueInput = document.getElementById('hash-value');
+    const key = keyInput.value.trim();
+    const value = valueInput.value.trim();
+
+    if (!key || !value) {
+        alert('Please enter both key and value');
+        return;
+    }
+
+    hashTable.insert(key, value);
+    keyInput.value = '';
+    valueInput.value = '';
+    drawHashTable();
+}
+
+function hashSearch() {
+    const keyInput = document.getElementById('hash-key');
+    const key = keyInput.value.trim();
+
+    if (!key) {
+        alert('Please enter a key');
+        return;
+    }
+
+    hashTable.search(key);
+    drawHashTable();
+}
+
+function hashDelete() {
+    const keyInput = document.getElementById('hash-key');
+    const key = keyInput.value.trim();
+
+    if (!key) {
+        alert('Please enter a key');
+        return;
+    }
+
+    hashTable.delete(key);
+    keyInput.value = '';
+    drawHashTable();
+}
+
+function hashClear() {
+    hashTable = new HashTable(10);
+    clearLog('hash');
+    drawHashTable();
+}
+
+function drawHashTable() {
+    const canvas = document.getElementById('hash-canvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const boxWidth = 80;
+    const boxHeight = 40;
+    const startX = 50;
+    const startY = 50;
+    const chainOffset = 100;
+
+    ctx.font = '14px Arial';
+    ctx.fillStyle = '#333';
+    ctx.fillText('Hash Table (Chaining)', startX, startY - 10);
+
+    for (let i = 0; i < hashTable.size; i++) {
+        const y = startY + i * (boxHeight + 10);
+
+        // Draw index
+        ctx.fillStyle = '#888';
+        ctx.fillText(i, startX - 20, y + boxHeight / 2);
+
+        // Draw bucket box
+        ctx.fillStyle = '#667eea';
+        ctx.fillRect(startX, y, boxWidth, boxHeight);
+        ctx.strokeStyle = '#333';
+        ctx.strokeRect(startX, y, boxWidth, boxHeight);
+
+        const bucket = hashTable.table[i];
+        ctx.fillStyle = 'white';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bucket.length > 0 ? '→' : '∅', startX + boxWidth / 2, y + boxHeight / 2);
+
+        // Draw chain
+        if (bucket.length > 0) {
+            for (let j = 0; j < bucket.length; j++) {
+                const chainX = startX + chainOffset + j * (boxWidth + 10);
+
+                // Draw arrow
+                ctx.beginPath();
+                ctx.moveTo(startX + boxWidth, y + boxHeight / 2);
+                ctx.lineTo(chainX, y + boxHeight / 2);
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Draw chain node
+                ctx.fillStyle = '#4CAF50';
+                ctx.fillRect(chainX, y, boxWidth, boxHeight);
+                ctx.strokeStyle = '#333';
+                ctx.strokeRect(chainX, y, boxWidth, boxHeight);
+
+                ctx.fillStyle = 'white';
+                ctx.font = '11px Arial';
+                ctx.fillText(`${bucket[j].key}:${bucket[j].value}`, chainX + boxWidth / 2, y + boxHeight / 2);
+            }
+        }
+    }
+
+    ctx.textAlign = 'left';
+}
+
+// ========================================
+// UTILITY FUNCTIONS
+// ========================================
+function addLog(type, message) {
+    const logContent = document.getElementById(`${type}-log-content`);
+    const timestamp = new Date().toLocaleTimeString();
+    const logEntry = `[${timestamp}] ${message}\n`;
+    logContent.textContent += logEntry;
+    logContent.scrollTop = logContent.scrollHeight;
+}
+
+function clearLog(type) {
+    const logContent = document.getElementById(`${type}-log-content`);
+    logContent.textContent = 'Waiting for operations...';
+}
+
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// ========================================
+// INITIALIZE ON PAGE LOAD
+// ========================================
+window.onload = function () {
+    drawAVL();
+    drawHeap();
+    drawGraph();
+    drawHashTable();
+};
+    </script>
+</body>
+</html>
